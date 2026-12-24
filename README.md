@@ -1,4 +1,15 @@
-# ESP32 HomeKit
+# ESP HomeKit 應用集
+
+統一管理 ESP 系列開發板進 Apple Home 的應用，不需要橋接器主機，也不需要 Home Assistant。
+
+| 應用 | 板子 | 方式 | 狀態 |
+|---|---|---|---|
+| SwitchBot Bot 按壓開關（本頁） | ESP32-WROOM-32 | ESPHome + HAP-ESPHome | 編譯驗證通過，待實機測試 |
+| [NodeMCU HomeKit 開關](esp8266-homekit-switch/) | ESP8266 NodeMCU | Arduino-HomeKit-ESP8266 | 編譯驗證通過，待實機配對測試 |
+
+---
+
+# ESP32 SwitchBot Bot HomeKit 橋
 
 用一塊經典 ESP32-WROOM-32 開發板，把 SwitchBot Bot（開關機器人）直接橋進 Apple Home，不需要 SwitchBot Hub，也不需要 Home Assistant。
 
