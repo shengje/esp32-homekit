@@ -5,7 +5,8 @@
 | 應用 | 板子 | 方式 | 狀態 |
 |---|---|---|---|
 | SwitchBot Bot 按壓開關（本頁） | ESP32-WROOM-32 | ESPHome + HAP-ESPHome | 編譯驗證通過，待實機測試 |
-| [NodeMCU HomeKit 開關](esp8266-homekit-switch/) | ESP8266 NodeMCU | Arduino-HomeKit-ESP8266 | 編譯驗證通過，待實機配對測試 |
+| [NodeMCU HomeKit 開關](esp8266-homekit-switch/) | ESP8266 NodeMCU | Arduino-HomeKit-ESP8266 | 實機配對成功（2026-12-25） |
+| [SwitchBot + 冷氣組合版](esp32-switchbot-ac/) | ESP32-WROOM-32 | ESPHome + 修好的 HAP-ESPHome | 編譯驗證通過，待實機測試 |
 
 ---
 
