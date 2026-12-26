@@ -8,6 +8,7 @@
 #include <hap_apple_chars.h>
 #include "const.h"
 #include "hap_entity.h"
+#include <cmath>
 
 namespace esphome
 {
@@ -34,14 +35,18 @@ namespace esphome
           hap_char_update_val(current_mode, &state);
           state.i = obj.mode;
           hap_char_update_val(target_mode, &state);
-          state.f = obj.current_temperature;
+          state.f = std::isnan(obj.current_temperature) ? 25.0f : obj.current_temperature;
           hap_char_update_val(current_temp, &state);
-          state.f = obj.target_temperature;
+          state.f = std::isnan(obj.target_temperature) ? 26.0f : obj.target_temperature;
           hap_char_update_val(target_temp, &state);
-          state.f = obj.target_humidity;
-          hap_char_update_val(target_humidity, &state);
-          state.f = obj.current_humidity;
-          hap_char_update_val(current_humidity, &state);
+          if (target_humidity) {
+            state.f = std::isnan(obj.target_humidity) ? 50.0f : obj.target_humidity;
+            hap_char_update_val(target_humidity, &state);
+          }
+          if (current_humidity) {
+            state.f = std::isnan(obj.current_humidity) ? 50.0f : obj.current_humidity;
+            hap_char_update_val(current_humidity, &state);
+          }
         }
         return;
       }
@@ -74,11 +79,11 @@ namespace esphome
           }
         } else if (!strcmp(type, HAP_CHAR_UUID_CURRENT_TEMPERATURE)) {
             hap_val_t state;
-            state.f = obj->current_temperature;
+            state.f = std::isnan(obj->current_temperature) ? 25.0f : obj->current_temperature;
             hap_char_update_val(hc, &state);
         } else if (!strcmp(type, HAP_CHAR_UUID_CURRENT_RELATIVE_HUMIDITY)) {
             hap_val_t state;
-            state.f = obj->current_humidity;
+            state.f = std::isnan(obj->current_humidity) ? 50.0f : obj->current_humidity;
             hap_char_update_val(hc, &state);
         }
         return ret;
@@ -128,11 +133,11 @@ namespace esphome
       ClimateEntity(climate::Climate* climatePtr) : HAPEntity({{MODEL, "HAP-CLIMATE"}}), climatePtr(climatePtr) {}
       void setup(TemperatureUnits units = CELSIUS) {
         hap_acc_cfg_t acc_cfg = {
-            .model = "ESP-CLIMATE",
-            .manufacturer = "rednblkx",
-            .fw_rev = "0.1.0",
+            .model = strdup(accessory_info[MODEL]),
+            .manufacturer = strdup(accessory_info[MANUFACTURER]),
+            .fw_rev = strdup(accessory_info[FW_REV]),
             .hw_rev = NULL,
-            .pv = "1.1.0",
+            .pv = strdup("1.1.0"),
             .cid = HAP_CID_BRIDGE,
             .identify_routine = acc_identify,
         };
@@ -140,8 +145,16 @@ namespace esphome
         hap_serv_t* service = nullptr;
         hap_serv_t* service_fan = nullptr;
         std::string accessory_name = this->climatePtr->get_name();
-        acc_cfg.name = accessory_name.data();
-        acc_cfg.serial_num = std::to_string(this->climatePtr->get_object_id_hash()).data();
+        if (accessory_info[NAME] == NULL) {
+          acc_cfg.name = strdup(accessory_name.c_str());
+        } else {
+          acc_cfg.name = strdup(accessory_info[NAME]);
+        }
+        if (accessory_info[SN] == NULL) {
+          acc_cfg.serial_num = strdup(std::to_string(this->climatePtr->get_object_id_hash()).c_str());
+        } else {
+          acc_cfg.serial_num = strdup(accessory_info[SN]);
+        }
         climate::ClimateTraits climateTraits = this->climatePtr->get_traits();
         climate::ClimateMode climateMode = this->climatePtr->mode;
         climate::ClimateAction climateAction = this->climatePtr->action;
@@ -185,7 +198,9 @@ namespace esphome
           break;
         }
         ESP_LOGI(TAG, "CTemp: %.2f TTemp: %.2f CHum: %.2f THum: %.2f", this->climatePtr->current_temperature, this->climatePtr->target_temperature, this->climatePtr->current_humidity, this->climatePtr->target_humidity);
-        service = hap_serv_thermostat_create(current_mode, target_mode, this->climatePtr->current_temperature, this->climatePtr->target_temperature, units);
+        float cur_temp = std::isnan(this->climatePtr->current_temperature) ? 25.0f : this->climatePtr->current_temperature;
+        float tgt_temp = std::isnan(this->climatePtr->target_temperature) ? 26.0f : this->climatePtr->target_temperature;
+        service = hap_serv_thermostat_create(current_mode, target_mode, cur_temp, tgt_temp, units);
         if (false) {
           hap_serv_add_char(service, hap_char_current_relative_humidity_create(this->climatePtr->current_humidity));
         }
@@ -211,6 +226,9 @@ namespace esphome
 
           /* Add the Accessory to the HomeKit Database */
           hap_add_bridged_accessory(accessory, hap_get_unique_aid(std::to_string(this->climatePtr->get_object_id_hash()).c_str()));
+          if (!this->climatePtr->is_internal())
+            this->climatePtr->add_on_state_callback([](climate::Climate& obj) { ClimateEntity::on_climate_update(obj); });
+          ESP_LOGI(TAG, "Climate '%s' linked to HomeKit", accessory_name.c_str());
         }
       }
     };

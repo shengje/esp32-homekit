@@ -15,6 +15,9 @@
    `get_supports_current_humidity()` / `get_supports_target_humidity()` 的濕度判斷
    （Panasonic 冷氣沒有濕度感測，不影響功能）。
 2. `homekit/__init__.py`：補上漏定義的 `ClimateEntity` 宣告。
+3. `homekit/climate.hpp` 實機配對修正（2026-12-26，配對失敗 kCountErr）：
+   目前/目標溫度為 NaN（無感測器）時給預設值 25/26°C；配件名稱與序號改用
+   `strdup`（原版指標指向暫時字串）；補上狀態回呼註冊；濕度特性加空指標檢查。
 
 設定檔用 `external_components: type: local` 指到這份本機版。
 上游若修好這兩個 bug，可改回 `github://rednblkx/HAP-ESPHome@main` 並刪掉此資料夾。
