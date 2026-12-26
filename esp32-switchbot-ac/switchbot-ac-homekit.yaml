@@ -2,7 +2,8 @@
 #        + Panasonic 冷氣紅外線（HomeKit 恆溫器）。
 # HAP-ESPHome 原版恆溫器程式碼有兩個 bug 編不過，本資料夾的
 # hap-components/ 是修好的本機版（見 README 的修正說明）。
-# 紅外線接線：發射 GPIO27、接收 GPIO14（VS1838B，inverted）。
+# 紅外線接線：發射 GPIO27（3W 模組吃獨立 5V，勿從板子 5V 腳取電）、接收 GPIO14（inverted）。
+# AHT20 溫濕度：I2C SDA=GPIO21、SCL=GPIO22。
 # 編譯驗證：ESPHome 2026.11.3，RAM 57.3% / Flash 74.1%（2026-12-25）。
 #
 # ESP32-WROOM-32 把 SwitchBot Bot 橋進 Apple Home（方案三：ESP32 直接扮 HomeKit 配件）
@@ -116,4 +117,31 @@ climate:
     name: "Panasonic AC"
     id: panasonic_ac
     receiver_id: ir_receiver
+
+# AHT20 溫濕度（I2C）：SDA=GPIO21、SCL=GPIO22，VCC=3.3V。
+# 讀數寫進恆溫器的目前溫度/濕度，HomeKit 顯示真實室溫。
+i2c:
+  sda: GPIO21
+  scl: GPIO22
+
+sensor:
+  - platform: aht10
+    variant: AHT20
+    temperature:
+      name: "Room Temperature"
+      id: room_temp
+      on_value:
+        then:
+          - lambda: |-
+              id(panasonic_ac).current_temperature = x;
+              id(panasonic_ac).publish_state();
+    humidity:
+      name: "Room Humidity"
+      id: room_humidity
+      on_value:
+        then:
+          - lambda: |-
+              id(panasonic_ac).current_humidity = x;
+              id(panasonic_ac).publish_state();
+    update_interval: 30s
 

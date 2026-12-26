@@ -42,6 +42,10 @@
 4. `esphome run switchbot-ac-homekit.yaml` 燒錄。
 5. 家庭 App 加入配件，輸入 setup_code；應該出現 Bot 開關和冷氣恆溫器。
 
+## AHT20 溫濕度（2026-12-26 加入，待實機）
+I2C SDA=GPIO21、SCL=GPIO22、VCC=3.3V。讀數寫進恆溫器目前溫度/濕度，
+HomeKit 顯示真實室溫。紅外線發射 3W 模組吃獨立 5V（500-700mA），勿從板子 5V 腳取電，共地即可。
+
 ## 狀態與限制
 
 - 2026-12-25 編譯驗證通過：RAM 57.3%、Flash 74.1%、IRAM 84.0%。

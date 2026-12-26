@@ -201,11 +201,9 @@ namespace esphome
         float cur_temp = std::isnan(this->climatePtr->current_temperature) ? 25.0f : this->climatePtr->current_temperature;
         float tgt_temp = std::isnan(this->climatePtr->target_temperature) ? 26.0f : this->climatePtr->target_temperature;
         service = hap_serv_thermostat_create(current_mode, target_mode, cur_temp, tgt_temp, units);
-        if (false) {
-          hap_serv_add_char(service, hap_char_current_relative_humidity_create(this->climatePtr->current_humidity));
-        }
-        if (false) {
-          hap_serv_add_char(service, hap_char_target_relative_humidity_create(this->climatePtr->target_humidity));
+        {
+          float cur_hum = std::isnan(this->climatePtr->current_humidity) ? 50.0f : this->climatePtr->current_humidity;
+          hap_serv_add_char(service, hap_char_current_relative_humidity_create(cur_hum));
         }
         // service_fan = hap_serv_fan_v2_create(!this->climatePtr->fan_mode ? 1 : 0);
         // hap_char_swing_mode_create();
