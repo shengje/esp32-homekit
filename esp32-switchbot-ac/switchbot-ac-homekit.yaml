@@ -41,6 +41,9 @@ external_components:
 
 logger:
 
+# 網路 log（esphome logs --device <IP>）需要 api 元件。
+api:
+
 ota:
   - platform: esphome
     password: !secret ota_password
