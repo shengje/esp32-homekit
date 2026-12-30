@@ -69,24 +69,26 @@ ble_client:
   - mac_address: !secret switchbot_bot_mac
     id: switchbot_bot
 
-# 按壓模式：HomeKit 開關當「瞬時按鈕」用。
-# 開 → Bot 按一下（57 01 00），1 秒後開關自動跳回關閉，方便下次再按。
-# 關 → 不動作（只是重置狀態）。
-# 若之後用途是「按一下開、再按一下關」的電器，把 turn_off_action 也改成按壓指令即可。
+# 狀態式開關（除濕機切換式按鈕）：開→Bot 按一下、關→再按一下。
+# 顯示狀態為假設值（Bot 無回饋），手動按本體開關會不同步。
 switch:
   - platform: template
     name: "SwitchBot Bot"
     id: bot_switch
     optimistic: true
+    # 狀態式開關（除濕機切換式按鈕）：開→按一下、關→再按一下，狀態為假設值
     turn_on_action:
       - ble_client.ble_write:
           id: switchbot_bot
           service_uuid: CBA20D00-224D-11E6-9FB8-0002A5D5C51B
           characteristic_uuid: CBA20002-224D-11E6-9FB8-0002A5D5C51B
           value: [0x57, 0x01, 0x00]
-      - delay: 1s
-      - switch.turn_off: bot_switch
-    turn_off_action: []
+    turn_off_action:
+      - ble_client.ble_write:
+          id: switchbot_bot
+          service_uuid: CBA20D00-224D-11E6-9FB8-0002A5D5C51B
+          characteristic_uuid: CBA20002-224D-11E6-9FB8-0002A5D5C51B
+          value: [0x57, 0x01, 0x00]
 
 homekit_base:
   meta:
